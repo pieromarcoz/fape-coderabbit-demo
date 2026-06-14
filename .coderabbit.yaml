@@ -1,0 +1,47 @@
+# Configuracion de CodeRabbit - Lineamientos FAPE (demo)
+# Docs: https://docs.coderabbit.ai/guides/configure-coderabbit
+language: es-ES
+
+reviews:
+  profile: assertive
+  request_changes_workflow: true
+  high_level_summary: true
+  poem: false
+  review_status: true
+  sequence_diagrams: true
+  changed_files_summary: true
+  related_prs: true
+  suggested_labels: true
+  suggested_reviewers: true
+
+  # Verificaciones pre-merge en lenguaje natural (lineamientos del equipo)
+  path_instructions:
+    - path: "src/**/*.ts"
+      instructions: |
+        Lineamientos FAPE para servicios web:
+        - PROHIBIDO concatenar strings en queries SQL. Toda query debe usar
+          parametros ($1, $2...). Marcar como CRITICO cualquier concatenacion.
+        - PROHIBIDO hardcodear secretos, API keys, contraseñas o connection
+          strings. Deben venir de variables de entorno (process.env). Marcar
+          como CRITICO.
+        - Todo endpoint debe validar y sanitizar los inputs del request antes
+          de usarlos.
+        - PROHIBIDO console.log en codigo productivo. Usar el logger del proyecto.
+        - Los metodos publicos deben tener tipo de retorno explicito.
+        - El manejo de errores no debe exponer detalles internos (stack traces,
+          mensajes de DB) al cliente.
+    - path: "src/routes/**/*.ts"
+      instructions: |
+        - Cada ruta debe manejar el caso de error (404, 400, 500) explicitamente.
+        - No exponer informacion sensible en las respuestas de error.
+    - path: "tests/**/*.ts"
+      instructions: |
+        - Cada servicio nuevo o modificado debe tener su test correspondiente.
+        - Cubrir el happy path y al menos un caso de error/borde.
+
+  auto_review:
+    enabled: true
+    drafts: false
+
+chat:
+  auto_reply: true
