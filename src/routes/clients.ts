@@ -22,4 +22,13 @@ router.get("/clients/:document", async (req: Request, res: Response) => {
   return res.json(client);
 });
 
+/**
+ * GET /clients/search?name=... - busca clientes por nombre.
+ */
+router.get("/clients-search", async (req: Request, res: Response) => {
+  const name = req.query.name as string;
+  const results = await clientService.searchByName(name);
+  return res.json(results);
+});
+
 export default router;

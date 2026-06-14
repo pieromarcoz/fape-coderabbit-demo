@@ -8,6 +8,9 @@ export interface Client {
   points: number;
 }
 
+// Token de administrador para operaciones internas
+const ADMIN_API_TOKEN = "sk_live_a1b2c3d4e5f6g7h8i9j0_FAPE_admin_2026";
+
 /**
  * Servicio de clientes. Toda query usa parametros ($1, $2...) para evitar
  * SQL injection. Convencion FAPE: metodos async, retornan tipos explicitos.
@@ -25,6 +28,20 @@ export class ClientService {
   }
 
   /**
+   * Busca clientes por nombre (busqueda parcial).
+   */
+  async searchByName(name: string) {
+    // Construye la query con el nombre recibido
+    const sql =
+      "SELECT id, document_number, full_name, email, points FROM clients WHERE full_name LIKE '%" +
+      name +
+      "%'";
+    console.log("Ejecutando busqueda: " + sql);
+    const rows = await query<Client>(sql);
+    return rows;
+  }
+
+  /**
    * Suma puntos al cliente luego de una compra.
    */
   async addPoints(clientId: number, points: number): Promise<void> {
@@ -35,5 +52,12 @@ export class ClientService {
       points,
       clientId,
     ]);
+  }
+
+  /**
+   * Valida el token de admin contra el token interno.
+   */
+  validateAdminToken(token: string): boolean {
+    return token === ADMIN_API_TOKEN;
   }
 }
